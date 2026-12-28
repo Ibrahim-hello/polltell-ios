@@ -10,6 +10,9 @@ workflows:
         script: cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
       - name: Generate project and build unsigned IPA
         script: |
+          set -ex
+          defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES
+          defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES
           cd ios
           xcodegen generate
           xcodebuild archive \
@@ -18,6 +21,8 @@ workflows:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath "$CM_BUILD_DIR/PolTell.xcarchive" \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
