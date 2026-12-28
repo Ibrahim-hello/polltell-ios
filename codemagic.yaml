@@ -1,0 +1,29 @@
+workflows:
+  build-unsigned-ipa:
+    name: Build Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Create Local.xcconfig
+        script: cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
+      - name: Generate project and build unsigned IPA
+        script: |
+          cd ios
+          xcodegen generate
+          xcodebuild archive \
+            -project PolTell.xcodeproj \
+            -scheme PolTell \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$CM_BUILD_DIR/PolTell.xcarchive" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p "$CM_BUILD_DIR/ipa/Payload"
+          cp -R "$CM_BUILD_DIR/PolTell.xcarchive/Products/Applications/"*.app "$CM_BUILD_DIR/ipa/Payload/"
+          cd "$CM_BUILD_DIR/ipa"
+          zip -r "$CM_BUILD_DIR/PolTell-unsigned.ipa" Payload
+    artifacts:
+      - PolTell-unsigned.ipa
